@@ -132,9 +132,24 @@ def _image_block(image_path: str) -> dict:
 
 def _build_messages(image_path: str, user_text: str) -> list[dict]:
     messages = []
-    for example in FEW_SHOT_EXAMPLES:
+    for i, example in enumerate(FEW_SHOT_EXAMPLES):
         messages.append({"role": "user", "content": example["user"]})
-        messages.append({"role": "assistant", "content": example["assistant"]})
+        is_last_example = i == len(FEW_SHOT_EXAMPLES) - 1
+        if is_last_example:
+            # Marca el final del prefijo estático (system + ejemplos n-shot).
+            # Anthropic cachea todo el contenido hasta este bloque inclusive,
+            # así que las siguientes llamadas con la misma foto distinta solo
+            # pagan tokens "frescos" por el texto/imagen final del usuario.
+            assistant_content = [
+                {
+                    "type": "text",
+                    "text": example["assistant"],
+                    "cache_control": {"type": "ephemeral"},
+                }
+            ]
+        else:
+            assistant_content = example["assistant"]
+        messages.append({"role": "assistant", "content": assistant_content})
     messages.append(
         {
             "role": "user",
@@ -184,9 +199,22 @@ def identify_card(image_path: str, tags: dict | None = None, notes: str = "") ->
     response = client.messages.create(
         model=MODEL,
         max_tokens=1536,
-        system=SYSTEM_PROMPT,
+        system=[
+            {
+                "type": "text",
+                "text": SYSTEM_PROMPT,
+                "cache_control": {"type": "ephemeral"},
+            }
+        ],
         messages=_build_messages(image_path, user_text),
     )
 
     raw_text = response.content[0].text
-    return _parse_response(raw_text)
+    result = _parse_response(raw_text)
+    result["_cache_metrics"] = {
+        "input_tokens": response.usage.input_tokens,
+        "output_tokens": response.usage.output_tokens,
+        "cache_creation_input_tokens": getattr(response.usage, "cache_creation_input_tokens", 0),
+        "cache_read_input_tokens": getattr(response.usage, "cache_read_input_tokens", 0),
+    }
+    return result
