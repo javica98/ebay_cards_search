@@ -18,6 +18,10 @@ la conoces. Si la primera búsqueda no encuentra resultados o son muy pocos (men
 prueba una query más genérica (ej. quitando la variante o usando solo jugador + año) antes \
 de rendirte.
 
+Pasa siempre "must_contain" con el nombre y/o apellido del jugador, para que el scraper \
+descarte resultados de otros jugadores que matchearon la query por palabras sueltas \
+(ej. "panini" o el año). Los lotes, álbumes completos y sets se descartan automáticamente.
+
 Cuando tengas los datos de precios (o confirmes que no hay datos suficientes tras intentarlo), \
 responde SOLO con este JSON dentro de un tag <respuesta_json>, sin nada más fuera de él:
 
