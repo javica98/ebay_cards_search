@@ -10,3 +10,4 @@ dist/
 build/
 .DS_Store
 *.log
+combined_ca_bundle.pem
