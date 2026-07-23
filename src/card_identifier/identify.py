@@ -3,9 +3,9 @@ import json
 import mimetypes
 import re
 
-from .client import get_client
+from config import MODEL
 
-MODEL = "claude-sonnet-4-6"
+from .client import get_client
 
 SYSTEM_PROMPT = """Eres un experto tasador de cromos y cartas coleccionables de fútbol \
 (Panini, Topps, Adrenalyn XL, etc), con un ojo entrenado para distinguir competición, \
