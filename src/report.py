@@ -3,9 +3,9 @@ import re
 
 from card_identifier.client import get_client
 from card_identifier.identify import identify_card
+from config import MODEL
 from ebay_scraper.tool import EBAY_TOOL_DEFINITION, run_tool
 
-MODEL = "claude-sonnet-4-6"
 MAX_TOOL_ITERATIONS = 4
 
 REPORT_SYSTEM_PROMPT = """Eres un tasador de cromos de fútbol. Te paso la identificación \
